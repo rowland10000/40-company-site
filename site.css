@@ -199,3 +199,8 @@ body>*:not(.mark){position:relative;z-index:1}.nav{z-index:10}
 .article-cta p{font-size:15px;color:var(--ink-600);font-weight:300;margin-top:0}
 .article-back{margin-top:48px;font-size:14px;letter-spacing:.04em}
 @media(max-width:600px){.article-hero{padding:56px 0 32px}.article p{font-size:16px}}
+
+/* 語言切換：放在聯絡我們按鈕右側，不做成按鈕，不搶視覺 */
+.nav .lang{font-size:13px;letter-spacing:.1em;color:var(--ink-600);border-bottom:0;padding:6px 0}
+.nav .lang:hover{color:var(--color-red);border-bottom:0}
+.footer ul a[hreflang]{opacity:.85}
