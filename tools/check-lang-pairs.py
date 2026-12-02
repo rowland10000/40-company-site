@@ -37,6 +37,11 @@ PAIRS = {
 }
 NO_EN = ["news.html", "privacy.html", "data-deletion.html"]
 
+# 結構一樣要檢查，但不比新舊：index.html 每次上架文章都會被 publish-article.py
+# 改到（最新資訊區塊），而英文首頁沒有那個區塊，只有一行連到中文 news.html，
+# 所以「中文比英文新」在首頁是正常的，不是漏改。
+STALE_EXEMPT = {"index.html"}
+
 errors = []
 warnings = []
 
@@ -47,11 +52,21 @@ def read(rel):
 
 
 def git_ts(rel):
-    """該檔案最後一次 commit 的時間（epoch 秒）。沒進 git 回傳 None。"""
+    """該檔案最後一次 commit 的時間（epoch 秒）。
+
+    專案根目錄（Claude_40company-design）本身不是 git repo，只有 gh-pages 是，
+    所以在開發端跑的時候 git log 會是空的——那時改用檔案的 mtime，
+    不然新舊比對會變成靜默的 no-op，守了等於沒守。
+    """
     r = subprocess.run(["git", "log", "-1", "--format=%ct", "--", os.path.join(REL, rel)],
                        cwd=ROOT, capture_output=True, text=True)
     out = r.stdout.strip()
-    return int(out) if out else None
+    if out:
+        return int(out)
+    try:
+        return int(os.path.getmtime(os.path.join(SITE, rel)))
+    except OSError:
+        return None
 
 
 def check_pair(zh, en):
@@ -86,11 +101,13 @@ def check_pair(zh, en):
         for bad in re.findall(r'%s="((?:img|assets)/[^"]*|(?:colors_and_type|site)\.css[^"]*)"' % attr, e):
             errors.append("%s 的 %s=\"%s\" 少了 ../" % (en, attr, bad))
 
-    # 5. 新舊比對
-    if "--no-stale" not in sys.argv:
+    # 5. 新舊比對。同一次改兩邊時兩個檔案的時間會差幾秒到幾分鐘，
+    #    所以留 5 分鐘的寬限；差超過就是真的只改了一邊。
+    if "--no-stale" not in sys.argv and zh not in STALE_EXEMPT:
         tz, te = git_ts(zh), git_ts(en)
-        if tz and te and tz > te:
-            warnings.append("%s 比 %s 新，英文頁可能漏改" % (zh, en))
+        if tz and te and tz - te > 300:
+            errors.append("%s 比 %s 新了 %d 分鐘，英文頁漏改了"
+                          % (zh, en, (tz - te) // 60))
 
 
 def main():
