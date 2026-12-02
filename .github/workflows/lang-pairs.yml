@@ -1,0 +1,24 @@
+name: 中英文配對檢查
+
+# 雙語網站最容易出的錯是只改了一邊。這支在每次 push 時檢查上線的檔案：
+# 中英對應頁都存在、語言切換互指、hreflang 三件組正確、英文頁的相對路徑沒少 ../。
+# 腳本本體在 tools/check-lang-pairs.py，與開發端 (Claude_40company-design) 同一份。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 新舊比對要讀 git log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 檢查中英文配對
+        run: python3 tools/check-lang-pairs.py .
