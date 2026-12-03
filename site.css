@@ -37,9 +37,13 @@ body>*:not(.mark){position:relative;z-index:1}.nav{z-index:10}
 .btn-ghost{border:1px solid var(--ink-900);color:var(--ink-900)}.btn-ghost:hover{background:var(--ink-900);color:#fff}
 /* strap */
 .strap{border-top:1px solid rgba(26,26,25,.1);border-bottom:1px solid rgba(26,26,25,.1);padding:20px 0}
-.strap .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+/* 一排放得下就五欄平均撐開；放不下時改成等寬欄位，上下兩排的點才會對齊。
+   原本是 flex + space-between + wrap，每一排各自撐到兩端，第二排的點永遠對不上第一排，
+   而且中英文斷行位置不同，兩個版本看起來會不一樣（2026-12-03 修）。 */
+.strap .wrap{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:12px 24px;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+@media(max-width:1180px){.strap .wrap{grid-template-columns:repeat(auto-fit,minmax(min(100%,254px),1fr));justify-content:start}}
 .strap span{display:flex;align-items:center;gap:12px}
-.strap span::before{content:"";width:9px;height:9px;border-radius:999px;background:var(--color-lime);border:1px solid var(--ink-900)}
+.strap span::before{content:"";flex:none;width:9px;height:9px;border-radius:999px;background:var(--color-lime);border:1px solid var(--ink-900)}
 /* grids */
 .grid{display:grid;gap:32px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -126,7 +130,9 @@ body>*:not(.mark){position:relative;z-index:1}.nav{z-index:10}
   .nav ul{width:100%;gap:12px 18px;justify-content:flex-start;padding-top:2px}
   .nav a{font-size:13px;padding:4px 0}
   .nav .cta{height:32px;padding:0 16px;font-size:13px}
-  .nav ul li:last-child{margin-left:auto}
+  /* 把「聯絡我們」推到右邊。原本寫 li:last-child，加了語言切換之後最後一項變成 EN，
+     結果手機上聯絡我們留在左邊、EN 被推到最右邊，中間一大塊空白（2026-12-03 修）。 */
+  .nav ul li:has(.cta){margin-left:auto}
 }
 @media(max-width:600px){
   .wrap{padding:0 20px}
@@ -135,6 +141,8 @@ body>*:not(.mark){position:relative;z-index:1}.nav{z-index:10}
   .mark{display:none}
   .nav ul{gap:10px 14px}
   .nav a{font-size:12.5px}
+  .strap{padding:16px 0}
+  .strap .wrap{gap:10px 24px}
 }
 
 /* brand + wechat post pairs */
