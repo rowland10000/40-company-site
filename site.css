@@ -215,10 +215,10 @@ body>*:not(.mark){position:relative;z-index:1}.nav{z-index:10}
 
 /* ---- 網站／電商案例：桌機打底，手機疊在右下角 ---- */
 .webcase{position:relative;padding-bottom:56px}
-.wc-desktop{display:block;width:100%;border-radius:12px;box-shadow:var(--shadow-lg);border:1px solid rgba(26,26,25,.1)}
-.wc-mobile{position:absolute;right:4%;bottom:0;width:19%;border-radius:14px;box-shadow:var(--shadow-lg);border:1px solid rgba(26,26,25,.12);background:#fff}
+.wc-desktop{display:block;width:100%;height:auto;border-radius:12px;box-shadow:var(--shadow-lg);border:1px solid rgba(26,26,25,.1)}
+.wc-mobile{position:absolute;right:4%;bottom:0;width:19%;height:auto;border-radius:14px;box-shadow:var(--shadow-lg);border:1px solid rgba(26,26,25,.12);background:#fff}
 /* 窄螢幕疊起來手機那張會小到看不出內容，改成上下排 */
 @media(max-width:700px){
   .webcase{padding-bottom:0}
-  .wc-mobile{position:static;display:block;width:56%;margin:20px auto 0}
+  .wc-mobile{position:static;display:block;width:56%;height:auto;margin:20px auto 0}
 }
